@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrador - Instituto Meta</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 30px;
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.1);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff6600;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h1 {
+            color: #ff6600;
+            font-size: 28px;
+        }
+
+        .admin-header .btn-sair {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+            text-decoration: none;
+        }
+
+        .admin-header .btn-sair:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .admin-tabs button {
+            padding: 12px 25px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+            font-size: 15px;
+        }
+
+        .admin-tabs button:hover {
+            border-color: #ff6600;
+            background: #fff3ea;
+        }
+
+        .admin-tabs button.ativo {
+            background: #ff6600;
+            color: white;
+            border-color: #ff6600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.ativo {
+            display: block;
+        }
+
+        .form-admin {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-admin h3 {
+            color: #ff6600;
+            margin-bottom: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-grid .campo-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-admin label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .form-admin input,
+        .form-admin textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: .3s;
+            outline: none;
+        }
+
+        .form-admin input:focus,
+        .form-admin textarea:focus {
+            border-color: #ff6600;
+            box-shadow: 0 0 8px rgba(255,102,0,0.15);
+        }
+
+        .form-admin textarea {
+            resize: vertical;
+            min-height: 60px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .btn-salvar {
+            background: #27ae60;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: .3s;
+            margin-top: 10px;
+        }
+
+        .btn-salvar:hover {
+            background: #219a52;
+            transform: scale(1.02);
+        }
+
+        .btn-cancelar {
+            background: #95a5a6;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: .3s;
+            margin-top: 10px;
+            margin-left: 10px;
+        }
+
+        .btn-cancelar:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-excluir {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: .3s;
+        }
+
+        .btn-excluir:hover {
+            background: #c0392b;
+        }
+
+        .btn-editar {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: .3s;
+            margin-right: 5px;
+        }
+
+        .btn-editar:hover {
+            background: #2980b9;
+        }
+
+        .tabela-dados {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .tabela-dados th {
+            background: #ff6600;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .tabela-dados td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tabela-dados tr:hover {
+            background: #fff3ea;
+        }
+
+        .sem-dados {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        .mensagem-admin {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .mensagem-admin.sucesso {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .mensagem-admin.erro {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .disciplina-item-admin {
+            background: #f9f9f9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff6600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .disciplina-item-admin .nome {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .disciplina-item-admin .acoes {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-materia {
+            background: #ff6600;
+            color: white;
+            padding: 6px 18px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: .3s;
+        }
+
+        .btn-materia:hover {
+            background: #e45700;
+        }
+
+        .btn-materia.verde {
+            background: #27ae60;
+        }
+
+        .btn-materia.verde:hover {
+            background: #219a52;
+        }
+
+        .btn-materia.azul {
+            background: #3498db;
+        }
+
+        .btn-materia.azul:hover {
+            background: #2980b9;
+        }
+
+        .btn-materia.vermelho {
+            background: #e74c3c;
+        }
+
+        .btn-materia.vermelho:hover {
+            background: #c0392b;
+        }
+
+        .sub-materia {
+            margin-left: 30px;
+            margin-top: 10px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .sub-materia .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            border-left: 3px solid #ff6600;
+        }
+
+        .sub-materia .item .link {
+            color: #3498db;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .sub-materia .item .link:hover {
+            text-decoration: underline;
+        }
+
+        .sub-materia .item .btn-remover {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 3px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .sub-materia .item .btn-remover:hover {
+            background: #c0392b;
+        }
+
+        @media(max-width:700px) {
+            .admin-container {
+                padding: 20px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .tabela-dados {
+                display: block;
+                overflow-x: auto;
+            }
+            .disciplina-item-admin {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .sub-materia {
+                margin-left: 10px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="admin-page">
+
+        <div class="admin-container">
+
+            <div class="admin-header">
+                <h1>Painel do Administrador</h1>
+                <a href="index.html" class="btn-sair">Sair</a>
+            </div>
+
+            <!-- Abas -->
+            <div class="admin-tabs">
+                <button class="ativo" onclick="trocarAba('alunos')">📋 Alunos</button>
+                <button onclick="trocarAba('materias')">📚 Matérias</button>
+            </div>
+
+            <!-- ABA ALUNOS -->
+            <div id="tabAlunos" class="tab-content ativo">
+
+                <div class="form-admin">
+                    <h3>➕ Adicionar Novo Aluno</h3>
+                    <div class="form-grid">
+                        <div>
+                            <label for="nomeAluno">Nome Completo</label>
+                            <input type="text" id="nomeAluno" placeholder="Digite o nome do aluno">
+                        </div>
+                        <div>
+                            <label for="cpfAluno">CPF (11 dígitos)</label>
+                            <input type="text" id="cpfAluno" maxlength="11" placeholder="Digite apenas números" oninput="this.value=this.value.replace(/\D/g,'')">
+                        </div>
+                        <div>
+                            <label for="enderecoAluno">Endereço</label>
+                            <input type="text" id="enderecoAluno" placeholder="Digite o endereço">
+                        </div>
+                        <div>
+                            <label for="telefoneAluno">Telefone</label>
+                            <input type="text" id="telefoneAluno" placeholder="Digite o telefone">
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn-salvar" onclick="adicionarAluno()">Salvar Aluno</button>
+                        <button class="btn-cancelar" onclick="limparFormularioAluno()">Limpar</button>
+                    </div>
+                    <div id="mensagemAluno" class="mensagem-admin"></div>
+                </div>
+
+                <h3 style="color:#ff6600; margin-bottom:10px;">📋 Alunos Cadastrados</h3>
+                <div id="listaAlunos"></div>
+            </div>
+
+            <!-- ABA MATÉRIAS -->
+            <div id="tabMaterias" class="tab-content">
+
+                <div class="form-admin">
+                    <h3>➕ Adicionar Nova Matéria</h3>
+                    <div class="form-grid">
+                        <div class="campo-full">
+                            <label for="nomeMateria">Nome da Matéria</label>
+                            <input type="text" id="nomeMateria" placeholder="Digite o nome da matéria">
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn-salvar" onclick="adicionarMateria()">Adicionar Matéria</button>
+                    </div>
+                    <div id="mensagemMateria" class="mensagem-admin"></div>
+                </div>
+
+                <h3 style="color:#ff6600; margin-bottom:10px;">📚 Matérias Cadastradas</h3>
+                <div id="listaMaterias"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ============================
+        // VARIÁVEIS GLOBAIS
+        // ============================
+
+        var materiaEmEdicao = null;
+
+        // ============================
+        // FUNÇÕES DE ABAS
+        // ============================
+
+        function trocarAba(aba) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('ativo'));
+            document.querySelectorAll('.admin-tabs button').forEach(el => el.classList.remove('ativo'));
+
+            if (aba === 'alunos') {
+                document.getElementById('tabAlunos').classList.add('ativo');
+                document.querySelector('.admin-tabs button:first-child').classList.add('ativo');
+            } else {
+                document.getElementById('tabMaterias').classList.add('ativo');
+                document.querySelector('.admin-tabs button:last-child').classList.add('ativo');
+            }
+        }
+
+        // ============================
+        // ALUNOS
+        // ============================
+
+        function carregarAlunos() {
+            var alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+            var lista = document.getElementById('listaAlunos');
+
+            if (alunos.length === 0) {
+                lista.innerHTML = '<p class="sem-dados">Nenhum aluno cadastrado ainda.</p>';
+                return;
+            }
+
+            var html = `
+                <table class="tabela-dados">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Endereço</th>
+                            <th>Telefone</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            alunos.forEach(function(aluno, index) {
+                html += `
+                    <tr>
+                        <td>${aluno.nome || '-'}</td>
+                        <td>${aluno.cpf || '-'}</td>
+                        <td>${aluno.endereco || '-'}</td>
+                        <td>${aluno.telefone || '-'}</td>
+                        <td><button class="btn-excluir" onclick="excluirAluno(${index})">Excluir</button></td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            lista.innerHTML = html;
+        }
+
+        function adicionarAluno() {
+            var nome = document.getElementById('nomeAluno').value.trim();
+            var cpf = document.getElementById('cpfAluno').value.trim();
+            var endereco = document.getElementById('enderecoAluno').value.trim();
+            var telefone = document.getElementById('telefoneAluno').value.trim();
+            var mensagem = document.getElementById('mensagemAluno');
+
+            if (nome === '') {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Preencha o nome do aluno.';
+                return;
+            }
+
+            if (cpf === '' || cpf.length !== 11 || !/^[0-9]+$/.test(cpf)) {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ CPF inválido. Digite exatamente 11 números.';
+                return;
+            }
+
+            if (endereco === '') {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Preencha o endereço do aluno.';
+                return;
+            }
+
+            if (telefone === '') {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Preencha o telefone do aluno.';
+                return;
+            }
+
+            var alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+            if (alunos.some(function(a) { return a.cpf === cpf; })) {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Este CPF já está cadastrado.';
+                return;
+            }
+
+            alunos.push({ nome: nome, cpf: cpf, endereco: endereco, telefone: telefone });
+            localStorage.setItem('alunos', JSON.stringify(alunos));
+
+            mensagem.className = 'mensagem-admin sucesso';
+            mensagem.textContent = '✅ Aluno cadastrado com sucesso!';
+            limparFormularioAluno();
+            carregarAlunos();
+
+            setTimeout(function() {
+                mensagem.className = 'mensagem-admin';
+                mensagem.textContent = '';
+            }, 3000);
+        }
+
+        function excluirAluno(index) {
+            if (confirm('Tem certeza que deseja excluir este aluno?')) {
+                var alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+                alunos.splice(index, 1);
+                localStorage.setItem('alunos', JSON.stringify(alunos));
+                carregarAlunos();
+            }
+        }
+
+        function limparFormularioAluno() {
+            document.getElementById('nomeAluno').value = '';
+            document.getElementById('cpfAluno').value = '';
+            document.getElementById('enderecoAluno').value = '';
+            document.getElementById('telefoneAluno').value = '';
+            document.getElementById('mensagemAluno').className = 'mensagem-admin';
+            document.getElementById('mensagemAluno').textContent = '';
+        }
+
+        document.getElementById('cpfAluno').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        // ============================
+        // MATÉRIAS
+        // ============================
+
+        var disciplinasPadrao = [
+            'Artes', 'Educação Física', 'Filosofia', 'Sociologia', 'Inglês',
+            'Física', 'Química', 'Biologia', 'Geografia', 'História',
+            'Matemática', 'Língua Portuguesa'
+        ];
+
+        function carregarMaterias() {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            var lista = document.getElementById('listaMaterias');
+
+            // Se não houver matérias, criar as padrão
+            if (materias.length === 0) {
+                materias = disciplinasPadrao.map(function(nome) {
+                    return {
+                        id: Date.now() + Math.random() * 1000,
+                        nome: nome,
+                        apostilas: [],
+                        videos: [],
+                        testes: []
+                    };
+                });
+                localStorage.setItem('materias', JSON.stringify(materias));
+            }
+
+            if (materias.length === 0) {
+                lista.innerHTML = '<p class="sem-dados">Nenhuma matéria cadastrada.</p>';
+                return;
+            }
+
+            var html = '';
+            materias.forEach(function(materia, index) {
+                var totalApostilas = materia.apostilas ? materia.apostilas.length : 0;
+                var totalVideos = materia.videos ? materia.videos.length : 0;
+                var totalTestes = materia.testes ? materia.testes.length : 0;
+
+                html += `
+                    <div class="disciplina-item-admin">
+                        <span class="nome">📘 ${materia.nome}</span>
+                        <div class="acoes">
+                            <span style="font-size:13px; color:#666; margin-right:10px;">
+                                📄${totalApostilas} 📹${totalVideos} 📝${totalTestes}
+                            </span>
+                            <button class="btn-materia" onclick="editarMateria(${index})">✏️ Editar</button>
+                            <button class="btn-materia vermelho" onclick="excluirMateria(${index})">🗑️</button>
+                        </div>
+                    </div>
+                    <div id="subMateria_${index}" style="display:none;" class="sub-materia"></div>
+                `;
+            });
+
+            lista.innerHTML = html;
+        }
+
+        function adicionarMateria() {
+            var nome = document.getElementById('nomeMateria').value.trim();
+            var mensagem = document.getElementById('mensagemMateria');
+
+            if (nome === '') {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Digite o nome da matéria.';
+                return;
+            }
+
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            if (materias.some(function(m) { return m.nome.toLowerCase() === nome.toLowerCase(); })) {
+                mensagem.className = 'mensagem-admin erro';
+                mensagem.textContent = '⚠️ Esta matéria já existe.';
+                return;
+            }
+
+            materias.push({
+                id: Date.now() + Math.random() * 1000,
+                nome: nome,
+                apostilas: [],
+                videos: [],
+                testes: []
+            });
+
+            localStorage.setItem('materias', JSON.stringify(materias));
+
+            mensagem.className = 'mensagem-admin sucesso';
+            mensagem.textContent = '✅ Matéria adicionada com sucesso!';
+            document.getElementById('nomeMateria').value = '';
+            carregarMaterias();
+
+            setTimeout(function() {
+                mensagem.className = 'mensagem-admin';
+                mensagem.textContent = '';
+            }, 3000);
+        }
+
+        function excluirMateria(index) {
+            if (confirm('Tem certeza que deseja excluir esta matéria?')) {
+                var materias = JSON.parse(localStorage.getItem('materias')) || [];
+                materias.splice(index, 1);
+                localStorage.setItem('materias', JSON.stringify(materias));
+                carregarMaterias();
+            }
+        }
+
+        function editarMateria(index) {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            var materia = materias[index];
+            var div = document.getElementById('subMateria_' + index);
+
+            if (div.style.display === 'block') {
+                div.style.display = 'none';
+                div.innerHTML = '';
+                return;
+            }
+
+            var html = `
+                <h4 style="color:#ff6600; margin-bottom:10px;">✏️ Editando: ${materia.nome}</h4>
+
+                <div style="margin-bottom:15px;">
+                    <strong>Renomear Matéria:</strong>
+                    <div style="display:flex; gap:10px; margin-top:5px; flex-wrap:wrap;">
+                        <input type="text" id="renomearInput_${index}" value="${materia.nome}" style="flex:1; padding:8px 12px; border:2px solid #ddd; border-radius:6px; min-width:150px;">
+                        <button class="btn-materia verde" onclick="renomearMateria(${index})">Salvar Nome</button>
+                    </div>
+                </div>
+
+                <hr style="margin:15px 0;">
+
+                <div style="margin-bottom:15px;">
+                    <strong>📄 Apostilas</strong>
+                    <div style="display:flex; gap:10px; margin-top:5px; flex-wrap:wrap;">
+                        <input type="text" id="apostilaInput_${index}" placeholder="Link do Google Drive" style="flex:2; padding:8px 12px; border:2px solid #ddd; border-radius:6px; min-width:200px;">
+                        <button class="btn-materia verde" onclick="adicionarApostila(${index})">Adicionar</button>
+                    </div>
+                    <div id="apostilasLista_${index}" style="margin-top:8px;">
+                        ${(materia.apostilas || []).map(function(item, i) {
+                            return `<div class="item"><a href="${item}" target="_blank" class="link">📄 Apostila ${i+1}</a><button class="btn-remover" onclick="removerItem(${index}, 'apostilas', ${i})">✕</button></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div style="margin-bottom:15px;">
+                    <strong>📹 Vídeos</strong>
+                    <div style="display:flex; gap:10px; margin-top:5px; flex-wrap:wrap;">
+                        <input type="text" id="videoInput_${index}" placeholder="Link do vídeo (YouTube, Drive...)" style="flex:2; padding:8px 12px; border:2px solid #ddd; border-radius:6px; min-width:200px;">
+                        <button class="btn-materia azul" onclick="adicionarVideo(${index})">Adicionar</button>
+                    </div>
+                    <div id="videosLista_${index}" style="margin-top:8px;">
+                        ${(materia.videos || []).map(function(item, i) {
+                            return `<div class="item"><a href="${item}" target="_blank" class="link">📹 Vídeo ${i+1}</a><button class="btn-remover" onclick="removerItem(${index}, 'videos', ${i})">✕</button></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div style="margin-bottom:15px;">
+                    <strong>📝 Testes</strong>
+                    <div style="display:flex; gap:10px; margin-top:5px; flex-wrap:wrap;">
+                        <input type="text" id="testeInput_${index}" placeholder="Link do teste (Google Forms, etc...)" style="flex:2; padding:8px 12px; border:2px solid #ddd; border-radius:6px; min-width:200px;">
+                        <button class="btn-materia" onclick="adicionarTeste(${index})">Adicionar</button>
+                    </div>
+                    <div id="testesLista_${index}" style="margin-top:8px;">
+                        ${(materia.testes || []).map(function(item, i) {
+                            return `<div class="item"><a href="${item}" target="_blank" class="link">📝 Teste ${i+1}</a><button class="btn-remover" onclick="removerItem(${index}, 'testes', ${i})">✕</button></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <button class="btn-cancelar" onclick="fecharEdicao(${index})" style="margin-left:0;">Fechar Edição</button>
+            `;
+
+            div.innerHTML = html;
+            div.style.display = 'block';
+        }
+
+        function fecharEdicao(index) {
+            var div = document.getElementById('subMateria_' + index);
+            div.style.display = 'none';
+            div.innerHTML = '';
+        }
+
+        function renomearMateria(index) {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            var input = document.getElementById('renomearInput_' + index);
+            var novoNome = input.value.trim();
+
+            if (novoNome === '') {
+                alert('Digite um nome válido.');
+                return;
+            }
+
+            materias[index].nome = novoNome;
+            localStorage.setItem('materias', JSON.stringify(materias));
+            carregarMaterias();
+            // Reabrir a edição
+            setTimeout(function() {
+                editarMateria(index);
+            }, 100);
+        }
+
+        function adicionarApostila(index) {
+            var input = document.getElementById('apostilaInput_' + index);
+            var link = input.value.trim();
+
+            if (link === '') {
+                alert('Digite o link da apostila.');
+                return;
+            }
+
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            if (!materias[index].apostilas) materias[index].apostilas = [];
+            materias[index].apostilas.push(link);
+            localStorage.setItem('materias', JSON.stringify(materias));
+            input.value = '';
+            editarMateria(index);
+        }
+
+        function adicionarVideo(index) {
+            var input = document.getElementById('videoInput_' + index);
+            var link = input.value.trim();
+
+            if (link === '') {
+                alert('Digite o link do vídeo.');
+                return;
+            }
+
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            if (!materias[index].videos) materias[index].videos = [];
+            materias[index].videos.push(link);
+            localStorage.setItem('materias', JSON.stringify(materias));
+            input.value = '';
+            editarMateria(index);
+        }
+
+        function adicionarTeste(index) {
+            var input = document.getElementById('testeInput_' + index);
+            var link = input.value.trim();
+
+            if (link === '') {
+                alert('Digite o link do teste.');
+                return;
+            }
+
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            if (!materias[index].testes) materias[index].testes = [];
+            materias[index].testes.push(link);
+            localStorage.setItem('materias', JSON.stringify(materias));
+            input.value = '';
+            editarMateria(index);
+        }
+
+        function removerItem(index, tipo, itemIndex) {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            if (materias[index][tipo]) {
+                materias[index][tipo].splice(itemIndex, 1);
+                localStorage.setItem('materias', JSON.stringify(materias));
+                editarMateria(index);
+            }
+        }
+
+        // ============================
+        // INICIALIZAR
+        // ============================
+
+        carregarAlunos();
+        carregarMaterias();
+    </script>
+
+</body>
+
+</html>

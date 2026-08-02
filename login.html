@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Instituto Meta</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('img/fachada.png');
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: #ff6600;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .login-container .subtitulo {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .login-container .linha {
+            width: 50px;
+            height: 3px;
+            background: #ff6600;
+            margin: 10px auto 25px;
+            border-radius: 2px;
+        }
+
+        .opcoes-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .opcao-login {
+            padding: 25px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .3s;
+            background: #f9f9f9;
+        }
+
+        .opcao-login:hover {
+            border-color: #ff6600;
+            background: #fff3ea;
+            transform: scale(1.03);
+        }
+
+        .opcao-login.selecionado {
+            border-color: #ff6600;
+            background: #ff6600;
+            color: white;
+        }
+
+        .opcao-login .icone {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .opcao-login .rotulo {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .campo-login {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .campo-login label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .campo-login input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: .3s;
+            outline: none;
+            letter-spacing: 2px;
+        }
+
+        .campo-login input:focus {
+            border-color: #ff6600;
+            box-shadow: 0 0 10px rgba(255,102,0,0.2);
+        }
+
+        .campo-login input::placeholder {
+            letter-spacing: 0;
+            color: #aaa;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #ff6600;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: #e45700;
+            transform: scale(1.02);
+        }
+
+        .btn-voltar {
+            display: inline-block;
+            margin-top: 15px;
+            color: #ff6600;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-voltar:hover {
+            text-decoration: underline;
+        }
+
+        .mensagem-erro {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .mensagem-sucesso {
+            color: #27ae60;
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .campo-login input[readonly] {
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        @media(max-width:600px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            .login-container h1 {
+                font-size: 26px;
+            }
+            .opcoes-login {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="login-page">
+
+        <div class="login-container">
+
+            <h1>Login</h1>
+            <p class="subtitulo">Instituto Meta</p>
+            <div class="linha"></div>
+
+            <!-- Opções de Login -->
+            <div class="opcoes-login">
+                <div class="opcao-login" id="opcaoAdmin" onclick="selecionarOpcao('admin')">
+                    <span class="icone">👨‍💼</span>
+                    <span class="rotulo">Administrador</span>
+                </div>
+                <div class="opcao-login" id="opcaoAluno" onclick="selecionarOpcao('aluno')">
+                    <span class="icone">👨‍🎓</span>
+                    <span class="rotulo">Aluno</span>
+                </div>
+            </div>
+
+            <!-- Campo de Login -->
+            <div id="campoLogin">
+                <div class="campo-login">
+                    <label id="labelLogin">Selecione um tipo de login acima</label>
+                    <input type="text" id="inputLogin" placeholder="..." readonly>
+                </div>
+                <button class="btn-login" id="btnEntrar" onclick="fazerLogin()" disabled>Entrar</button>
+            </div>
+
+            <div id="mensagemResultado"></div>
+
+            <a href="index.html" class="btn-voltar">← Voltar para o site</a>
+
+        </div>
+
+    </div>
+
+    <script>
+        var tipoSelecionado = '';
+
+        function selecionarOpcao(tipo) {
+            tipoSelecionado = tipo;
+
+            document.getElementById('opcaoAdmin').classList.remove('selecionado');
+            document.getElementById('opcaoAluno').classList.remove('selecionado');
+
+            if (tipo === 'admin') {
+                document.getElementById('opcaoAdmin').classList.add('selecionado');
+                document.getElementById('labelLogin').textContent = 'Digite seu CNPJ (14 dígitos):';
+                document.getElementById('inputLogin').maxLength = 14;
+                document.getElementById('inputLogin').placeholder = 'Ex: 00000000000000';
+                document.getElementById('inputLogin').readOnly = false;
+                document.getElementById('inputLogin').value = '';
+                document.getElementById('inputLogin').dataset.tipo = 'admin';
+            } else {
+                document.getElementById('opcaoAluno').classList.add('selecionado');
+                document.getElementById('labelLogin').textContent = 'Digite seu CPF (11 dígitos):';
+                document.getElementById('inputLogin').maxLength = 11;
+                document.getElementById('inputLogin').placeholder = 'Ex: 11111111111';
+                document.getElementById('inputLogin').readOnly = false;
+                document.getElementById('inputLogin').value = '';
+                document.getElementById('inputLogin').dataset.tipo = 'aluno';
+            }
+
+            document.getElementById('btnEntrar').disabled = false;
+            document.getElementById('inputLogin').focus();
+            document.getElementById('mensagemResultado').innerHTML = '';
+        }
+
+        document.getElementById('inputLogin').addEventListener('keypress', function(e) {
+            var key = e.key;
+            if (!/^[0-9]$/.test(key) && key !== 'Backspace' && key !== 'Delete' && key !== 'Tab' && key !== 'ArrowLeft' && key !== 'ArrowRight') {
+                e.preventDefault();
+                return false;
+            }
+            return true;
+        });
+
+        document.getElementById('inputLogin').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        function fazerLogin() {
+            var input = document.getElementById('inputLogin');
+            var valor = input.value.trim();
+            var erro = document.getElementById('mensagemResultado');
+            var tipo = input.dataset.tipo;
+
+            if (!tipo) {
+                erro.innerHTML = '<p class="mensagem-erro">⚠️ Selecione um tipo de login primeiro.</p>';
+                return;
+            }
+
+            if (valor === '') {
+                erro.innerHTML = '<p class="mensagem-erro">⚠️ Por favor, digite o ' + (tipo === 'admin' ? 'CNPJ' : 'CPF') + '.</p>';
+                return;
+            }
+
+            if (!/^[0-9]+$/.test(valor)) {
+                erro.innerHTML = '<p class="mensagem-erro">⚠️ Digite apenas números.</p>';
+                return;
+            }
+
+            if (tipo === 'admin' && valor.length !== 14) {
+                erro.innerHTML = '<p class="mensagem-erro">⚠️ O CNPJ deve ter 14 dígitos.</p>';
+                return;
+            }
+
+            if (tipo === 'aluno' && valor.length !== 11) {
+                erro.innerHTML = '<p class="mensagem-erro">⚠️ O CPF deve ter 11 dígitos.</p>';
+                return;
+            }
+
+            if (tipo === 'admin') {
+                if (/^0{14}$/.test(valor)) {
+                    erro.innerHTML = '<p class="mensagem-sucesso">✅ Login realizado! Redirecionando...</p>';
+                    setTimeout(function() {
+                        window.location.href = 'admin.html';
+                    }, 1000);
+                } else {
+                    erro.innerHTML = '<p class="mensagem-erro">❌ CNPJ inválido. Tente novamente.</p>';
+                }
+            } else {
+                if (/^1{11}$/.test(valor)) {
+                    erro.innerHTML = '<p class="mensagem-sucesso">✅ Login realizado! Redirecionando...</p>';
+                    setTimeout(function() {
+                        window.location.href = 'aluno.html';
+                    }, 1000);
+                } else {
+                    erro.innerHTML = '<p class="mensagem-erro">❌ CPF inválido. Tente novamente.</p>';
+                }
+            }
+        }
+
+        document.getElementById('inputLogin').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                fazerLogin();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

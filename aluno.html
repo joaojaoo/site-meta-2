@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aluno - Instituto Meta</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .aluno-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 30px;
+        }
+
+        .aluno-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.1);
+        }
+
+        .aluno-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff6600;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .aluno-header h1 {
+            color: #ff6600;
+            font-size: 28px;
+        }
+
+        .aluno-header .btn-sair {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+            text-decoration: none;
+        }
+
+        .aluno-header .btn-sair:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .aluno-subtitulo {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .info-aluno {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .info-aluno span {
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .disciplinas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .disciplina-item-aluno {
+            background: #f9f9f9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ff6600;
+            font-weight: bold;
+            color: #333;
+            transition: .3s;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .disciplina-item-aluno:hover {
+            background: #fff3ea;
+            transform: translateX(5px);
+        }
+
+        .disciplina-item-aluno .icone-disc {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .total-disciplinas {
+            text-align: center;
+            color: #888;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        /* Modal de conteúdo da matéria */
+        .modal-conteudo-materia {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-conteudo-materia .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-conteudo-materia .fechar-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .modal-conteudo-materia .fechar-modal:hover {
+            color: #ff6600;
+        }
+
+        .modal-conteudo-materia h2 {
+            color: #ff6600;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .modal-conteudo-materia .secao {
+            margin-bottom: 20px;
+        }
+
+        .modal-conteudo-materia .secao h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+            border-bottom: 2px solid #ff6600;
+            padding-bottom: 5px;
+        }
+
+        .modal-conteudo-materia .secao .item {
+            padding: 8px 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            border-left: 3px solid #ff6600;
+        }
+
+        .modal-conteudo-materia .secao .item a {
+            color: #3498db;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .modal-conteudo-materia .secao .item a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-conteudo-materia .sem-conteudo {
+            color: #999;
+            font-style: italic;
+        }
+
+        @media(max-width:600px) {
+            .aluno-container {
+                padding: 20px;
+            }
+            .aluno-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .disciplinas-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .info-aluno {
+                flex-direction: column;
+                text-align: center;
+            }
+            .modal-conteudo-materia .modal-content {
+                padding: 20px;
+                max-width: 95%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="aluno-page">
+
+        <div class="aluno-container">
+
+            <div class="aluno-header">
+                <h1>Área do Aluno</h1>
+                <a href="index.html" class="btn-sair">Sair</a>
+            </div>
+
+            <p class="aluno-subtitulo">Bem-vindo! Aqui estão as disciplinas do Ensino Médio EJA.</p>
+
+            <div class="info-aluno">
+                <div><span>📚 Curso:</span> Ensino Médio EJA</div>
+                <div><span>📅 Duração:</span> 18 meses</div>
+                <div><span>📖 Modalidade:</span> Semi EAD</div>
+            </div>
+
+            <h3 style="color:#ff6600; margin-bottom:5px;">📚 Disciplinas do Curso</h3>
+            <p style="color:#888; font-size:14px; margin-bottom:15px;">Clique em uma disciplina para ver o conteúdo.</p>
+
+            <div class="disciplinas-grid" id="listaDisciplinas"></div>
+
+            <p class="total-disciplinas" id="totalDisciplinas"></p>
+
+        </div>
+
+    </div>
+
+    <!-- Modal para exibir conteúdo da matéria -->
+    <div id="modalConteudo" class="modal-conteudo-materia" onclick="fecharModalConteudo(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="fechar-modal" onclick="fecharModalConteudo()">&times;</span>
+            <h2 id="modalTitulo">Matéria</h2>
+            <div id="modalCorpo"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // CARREGAR DISCIPLINAS
+        // ============================
+
+        function carregarDisciplinasAluno() {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            var lista = document.getElementById('listaDisciplinas');
+            var total = document.getElementById('totalDisciplinas');
+
+            if (materias.length === 0) {
+                lista.innerHTML = '<p style="text-align:center; color:#999; grid-column:1/-1;">Nenhuma disciplina disponível.</p>';
+                total.textContent = '';
+                return;
+            }
+
+            var icones = {
+                'Artes': '🎨',
+                'Educação Física': '🏃',
+                'Filosofia': '🧠',
+                'Sociologia': '👥',
+                'Inglês': '🇬🇧',
+                'Física': '⚡',
+                'Química': '🧪',
+                'Biologia': '🧬',
+                'Geografia': '🌍',
+                'História': '📜',
+                'Matemática': '📐',
+                'Língua Portuguesa': '📖'
+            };
+
+            var html = '';
+            materias.forEach(function(materia, index) {
+                var icone = icones[materia.nome] || '📘';
+                html += `
+                    <div class="disciplina-item-aluno" onclick="abrirConteudo(${index})">
+                        <span class="icone-disc">${icone}</span>
+                        ${materia.nome}
+                    </div>
+                `;
+            });
+
+            lista.innerHTML = html;
+            total.textContent = 'Total de ' + materias.length + ' disciplinas disponíveis';
+        }
+
+        // ============================
+        // ABRIR CONTEÚDO DA MATÉRIA
+        // ============================
+
+        function abrirConteudo(index) {
+            var materias = JSON.parse(localStorage.getItem('materias')) || [];
+            var materia = materias[index];
+
+            if (!materia) {
+                alert('Matéria não encontrada.');
+                return;
+            }
+
+            var modal = document.getElementById('modalConteudo');
+            var titulo = document.getElementById('modalTitulo');
+            var corpo = document.getElementById('modalCorpo');
+
+            titulo.textContent = '📘 ' + materia.nome;
+
+            var html = '';
+
+            // Apostilas
+            html += `<div class="secao"><h3>📄 Apostilas</h3>`;
+            if (materia.apostilas && materia.apostilas.length > 0) {
+                materia.apostilas.forEach(function(link, i) {
+                    html += `<div class="item"><a href="${link}" target="_blank">Apostila ${i+1}</a></div>`;
+                });
+            } else {
+                html += `<p class="sem-conteudo">Nenhuma apostila disponível.</p>`;
+            }
+            html += `</div>`;
+
+            // Vídeos
+            html += `<div class="secao"><h3>📹 Vídeos</h3>`;
+            if (materia.videos && materia.videos.length > 0) {
+                materia.videos.forEach(function(link, i) {
+                    html += `<div class="item"><a href="${link}" target="_blank">Vídeo ${i+1}</a></div>`;
+                });
+            } else {
+                html += `<p class="sem-conteudo">Nenhum vídeo disponível.</p>`;
+            }
+            html += `</div>`;
+
+            // Testes
+            html += `<div class="secao"><h3>📝 Testes</h3>`;
+            if (materia.testes && materia.testes.length > 0) {
+                materia.testes.forEach(function(link, i) {
+                    html += `<div class="item"><a href="${link}" target="_blank">Teste ${i+1}</a></div>`;
+                });
+            } else {
+                html += `<p class="sem-conteudo">Nenhum teste disponível.</p>`;
+            }
+            html += `</div>`;
+
+            corpo.innerHTML = html;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================
+        // FECHAR MODAL
+        // ============================
+
+        function fecharModalConteudo(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('modalConteudo').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                fecharModalConteudo();
+            }
+        });
+
+        // ============================
+        // INICIALIZAR
+        // ============================
+
+        carregarDisciplinasAluno();
+    </script>
+
+</body>
+
+</html>
